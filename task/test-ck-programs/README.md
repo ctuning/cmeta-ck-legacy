@@ -12,6 +12,10 @@ cx task run test-ck-programs --programs=cbench-* --all_datasets --out=all-inputs
 cx task run test-ck-programs --compare=windows-msvc.json,windows-clang.json,android.json -q
 ```
 
+`--all_datasets` runs each command on every input of every dataset with its tags; a mini edition of a dataset
+(tags `mini`, `ctuning-mini`: one input inside, the others on demand) is left out when its full edition - the
+dataset with the same tags but for these two - is plugged too, so no input runs twice.
+
 Each run is `cx program run <program> --compute=<target> [--cmd=<command>] [--dataset=<alias>] -q` in a
 process of its own, with standard input closed and a time limit (`--timeout`, 900 s); its output goes
 to `<out>-logs/`. `--compile_only` only builds (`cx program compile`). `--extra` passes any words to

@@ -207,6 +207,23 @@ datasets:
     - '*-0001-nocomp'
     - 'image-pgm-clean-gray-square-600-450-8'
 
+  # --midatasets: the sets of an index with one of these Hugging Face datasets ("hub" of the indexes of
+  # get-ctuning-dataset) are a mini edition here - one small input inside, the others on demand - while the full
+  # edition, every input inside, is a dataset of another cMeta repository under the plain name
+  # (<full_alias_prefix><kind>). So the mini edition has a name, a UID and tags of its own, and both can be plugged
+  # together. "sort" in its _cmeta.yaml puts it first in a selection by tags (sort, alias, UID; artifacts with a
+  # sort come first): a program takes it by default, any other dataset by name (--dataset=<alias>/<input>)
+  mini:
+    hubs:
+      - ctuning/cTuning-MiDataSets
+    alias_prefix: ctuning-mini-
+    tags:
+      - mini
+      - ctuning-mini
+    sort: 1000
+    full_alias_prefix: ctuning-
+    full_repo: cmeta-repo-ctuning-midatasets
+
 # The outputs of a program (or of one of its commands: "<program> <command>") that are not compared with the reference
 # outputs (cx program run ... --check_output), with the reason: they hold something of the machine or of the moment.
 # import-ck writes them into the program's _desc.yaml (output_check: skip).

@@ -6,11 +6,17 @@ repository, by family: cBench, PolyBench/C 3.2 CPU and PolyBench/GPU 1.0 CUDA an
 `template-c-cpu` and the hooks of `template-ck-program` (cmeta-aops) and use its `lib-xopenme`,
 `lib-polybench`, `lib-cuda` and `lib-opencl`.
 Datasets: one per set of inputs of the indexes of `get-ctuning-dataset` - a kind of cBench input (the cTuning
-MiDataSets: `ctuning-adpcm` with its 20 inputs), a set of the office snapshots of the CK paper
+MiDataSets: `ctuning-mini-adpcm` with its 20 inputs), a set of the office snapshots of the CK paper
 (`ctuning-image-jpg-fgg-office`: day, night) - its inputs as sub-datasets (`sub_datasets` of its `_desc.yaml`,
 with their files, size, tags, number and CK entry). The small inputs that cBench takes by default
 (`local_inputs` of the `datasets` block: `*-0001` ...) are kept with the artifact (`files/<input>/`); the others
 come from the set on demand. The CK datasets of a CK repository (`--datasets`) are converted with their files.
+
+The datasets of the MiDataSets are a mini edition (`mini` of the `datasets` block): the full edition, every input
+inside, is the dataset `ctuning-<kind>` of the cMeta repository `cmeta-repo-ctuning-midatasets` on the Hugging Face
+Hub. So the mini edition has a name (`ctuning-mini-<kind>`), a UID and tags (`mini`, `ctuning-mini`) of its own,
+and both repositories can be plugged together; `sort` in its `_cmeta.yaml` puts it first among the datasets with
+the same tags, so a program takes it by default and any other dataset by name.
 
 ```bash
 # the programs, from a CK repository (ctuning/ck-ml)

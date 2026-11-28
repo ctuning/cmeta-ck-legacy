@@ -546,7 +546,14 @@ class CTask(InitCTask):
             what = 'CK paper inputs' if office else 'cBench inputs'
             source = 'the office webcam snapshots of the CK paper' if office else 'cTuning MiDataSets'
             entries = sorted(rec['entries'].items())
-            alias = cfg.get('alias_prefix', 'ctuning-') + kind
+
+            # A set whose full edition - every input inside - is a dataset of another repository under the plain
+            # name is the mini edition here ("mini" of the datasets block): a name, tags and an order of its own
+            mini = cfg.get('mini') if isinstance(cfg.get('mini'), dict) else {}
+            is_mini = bool(hub) and hub in [str(h) for h in mini.get('hubs') or []]
+            alias = (mini.get('alias_prefix', 'ctuning-mini-') if is_mini else cfg.get('alias_prefix', 'ctuning-')) + kind
+            full_alias = str(mini.get('full_alias_prefix', 'ctuning-')) + kind if is_mini else None
+            edition = ', the mini edition' if is_mini else ''
 
             # The set's tags: its own, else those all its inputs share; an input's own tags are the rest
             kind_tags = [str(t) for t in rec.get('tags') or []]
@@ -556,6 +563,8 @@ class CTask(InitCTask):
                         if t not in kind_tags and all(t in (y.get('tags') or []) for _, y in entries):
                             kind_tags.append(t)
             tags = list(set_tags) + [t for t in kind_tags if t not in set_tags and t not in drop]
+            if is_mini:
+                tags += [str(t) for t in mini.get('tags') or [] if str(t) not in tags]
 
             r = self._prepare_folder(category, alias, to, tags, True, force, dry_run)
             if r['return'] > 0: return r
@@ -619,7 +628,9 @@ class CTask(InitCTask):
                 how = how.replace('the others from', 'from')
             about = f' ({source}' + (f', {rec["desc"]}' if rec.get('desc') else '') + ')'
             names = ', '.join(e for e, _ in entries) if n <= 4 else f'{entries[0][0]} ... {entries[-1][0]}'
-            text = (f'{what} {kind}{about}: {n} inputs ({names}), ' + (f'{kept} with its files in this repository, ' if local else '') + how + '.')
+            text = (f'{what} {kind}{about}{edition}: {n} inputs ({names}), ' + (f'{kept} with its files in this repository, ' if local else '') + how + '.')
+            if is_mini:
+                text += f' The full edition, every input inside: the dataset {full_alias} of the cMeta repository {mini.get("full_repo") or ""}.'
 
             lines = ['authors: Grigori Fursin',
                      f'description: {q(text)}',
@@ -662,10 +673,13 @@ class CTask(InitCTask):
                 f.write('\n'.join(lines))
 
             if local:
-                short = f'{what} {kind}{about}: {n} inputs, {kept} with its files here, the others on demand.'
+                short = f'{what} {kind}{about}{edition}: {n} inputs, {kept} with its files here, the others on demand.'
             else:
-                short = f'{what} {kind}{about}: {n} inputs, on demand.'
-            r = self._edit_cmeta(path, {'desc': short})
+                short = f'{what} {kind}{about}{edition}: {n} inputs, on demand.'
+            update = {'desc': short}
+            if is_mini and mini.get('sort') is not None:
+                update['sort'] = mini['sort']
+            r = self._edit_cmeta(path, update)
             if r['return'] > 0: return r
             r = self._reindex(category, alias)
             if r['return'] > 0: return r
@@ -791,7 +805,7 @@ class CTask(InitCTask):
 
         # The datasets: a set of inputs each (sub-datasets), cBench's or the office snapshots of the CK paper
         datasets = os.path.join(root, 'dataset')
-        n_sets = n_inputs = n_local = n_office = n_office_inputs = 0
+        n_sets = n_inputs = n_local = n_office = n_office_inputs = n_mini = 0
         for a in os.listdir(datasets) if os.path.isdir(datasets) else []:
             if not os.path.isfile(os.path.join(datasets, a, '_desc.yaml')):
                 continue
@@ -804,6 +818,8 @@ class CTask(InitCTask):
                 n_office += 1
                 n_office_inputs += len(subs)
             else:
+                if 'mini' in tags:
+                    n_mini += 1
                 n_sets += 1
                 n_inputs += len(subs)
                 n_local += sum(1 for s in subs if os.path.isdir(os.path.join(datasets, a, 'files', str(s))))
@@ -831,7 +847,7 @@ class CTask(InitCTask):
                     L.append(f'| `program/{a}` | {name} | {("`" + spdx + "`") if spdx else "-"} | {("`" + file + "`") if file else "-"} |')
             L.append('')
         L += ['## Datasets', '',
-              f'- {n_sets} datasets of cBench inputs (`dataset/ctuning-<kind>`, one per kind of input, their {n_inputs} inputs as',
+              f'- {n_sets} datasets of cBench inputs (`dataset/{"ctuning-mini-<kind>" if n_mini == n_sets else "ctuning-<kind>"}`, one per kind of input, their {n_inputs} inputs as',
               f'  sub-datasets): the {n_local} small inputs of cBench (CK `ctuning-datasets-min`) with their files in this',
               '  repository (`files/<input>/`), the others fetched on demand from the Hugging Face dataset',
               '  [ctuning/cTuning-MiDataSets](https://huggingface.co/datasets/ctuning/cTuning-MiDataSets) (CK `ctuning-datasets`;',

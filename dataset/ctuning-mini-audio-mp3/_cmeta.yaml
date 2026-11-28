@@ -1,0 +1,29 @@
+artifact: e17ecad3a8e04553
+authors: Grigori Fursin
+category: dataset,fdd7c5ded7464161
+creation_timestamp: '2026-11-16T06:51:49.142639+00:00'
+desc: 'cBench inputs audio-mp3 (cTuning MiDataSets), the mini edition: 20 inputs,
+  audio-mp3-0001 with its files here, the others on demand.'
+generator:
+  agent: Claude Code 2.1.322
+  by: Grigori Fursin
+  method: agent
+  via: cmeta 0.42.0
+sort: 1000
+tags:
+- ctuning
+- cbench
+- midatasets
+- audio
+- mp3
+- mini
+- ctuning-mini
+last_update_timestamp: '2026-11-28T10:27:25.693085+00:00'
+last_generator:
+  method: agent
+  agent: Claude Code 2.1.332
+  via: cmeta 0.45.6
+  cmeta_task: run-ai
+  harness: claude
+  by: Grigori Fursin
+  date: '2026-11-28'

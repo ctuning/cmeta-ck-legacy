@@ -17,14 +17,15 @@ an input was asked for, its files:
 ```bash
 cx task run get-ctuning-dataset image-ppm -q                     # the set: path_root, entries
 cx task run get-ctuning-dataset image-ppm image-ppm-0007 -q      # one input: path, files
-cx program run cbench-consumer-jpeg-c cpu --dataset=ctuning-image-ppm/image-ppm-0007 -q
+cx program run cbench-consumer-jpeg-c cpu --dataset=ctuning-mini-image-ppm/image-ppm-0007 -q
 ```
 
-Each set is a dataset artifact of this repository (`ctuning-<set>`, made by `import-ck --midatasets=*`) whose
+Each set is a dataset artifact of this repository (`ctuning-mini-<set>` for the MiDataSets, `ctuning-<set>` for
+the office snapshots; made by `import-ck --midatasets=*`) whose
 inputs are its sub-datasets: its `_desc.yaml` asks a task for the set (`uses`, `result_from_ctx`) and the
 `dataset` task of cmeta-aops takes the input asked for from `path_root` - unless the input is kept with the
 artifact (`files/<input>/`: the small inputs of cBench), in which case nothing is fetched. So programs select
-their inputs by tags as usual, and `--dataset=ctuning-<set>/<input>` names one. Which task: the index of a set
+their inputs by tags as usual, and `--dataset=<dataset>/<input>` names one. Which task: the index of a set
 that names a Hugging Face dataset (`hub:` in `indexes` of `_desc.yaml` - the MiDataSets are
 `ctuning/cTuning-MiDataSets`, a folder per kind) makes its datasets use `get-hf-dataset` (cmeta-aops; access
 on request on the Hub, `hf auth login` once); the others (the office snapshots, from their Zenodo record) use

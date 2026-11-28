@@ -41,29 +41,36 @@ cx app run cserver                                         # the web interface a
 | PolyBench/GPU 1.0 | 15 CUDA and 15 OpenCL, `program/polybench-cuda-*`, `program/polybench-opencl-*` | cuda, opencl, android-gpu |
 | Codelets of the CK paper | 3, `program/shared-codelet-*` | cpu, android-cpu |
 
-The datasets are one per kind of input, `dataset/ctuning-<kind>` with its inputs inside, and the office snapshots
-of the CK paper. The tasks: `test-ck-programs` runs and compares the programs, `import-ck` converted them from CK,
-`get-ctuning-dataset` fetches inputs on demand, and `extract-milepost-features-legacy` extracts the MILEPOST
-features of a C program.
+The datasets are one per kind of input, `dataset/ctuning-mini-<kind>` with its inputs inside, and the office
+snapshots of the CK paper. The tasks: `test-ck-programs` runs and compares the programs, `import-ck` converted
+them from CK, `get-ctuning-dataset` fetches inputs on demand, and `extract-milepost-features-legacy` extracts the
+MILEPOST features of a C program.
 
 ## The inputs
 
-**The cTuning MiDataSets.** The smallest input of each kind is in this repository. The full set, 491 inputs in 23
-kinds, is in two gated Hugging Face datasets of cTuning, under the same terms of use:
+**The cTuning MiDataSets.** The smallest input of each kind is in this repository, in the mini edition of its
+dataset: `ctuning-mini-<kind>` (tags `mini`, `ctuning-mini`), which the programs take by default. The full set, 491
+inputs in 23 kinds, is in two gated Hugging Face datasets of cTuning, under the same terms of use:
 
 - [ctuning/cTuning-MiDataSets](https://huggingface.co/datasets/ctuning/cTuning-MiDataSets), a folder per kind,
-  from where cMeta fetches a kind when a program needs it;
+  from where cMeta fetches a kind when a program asks the mini edition for another input;
 - [ctuning/cmeta-repo-ctuning-midatasets](https://huggingface.co/datasets/ctuning/cmeta-repo-ctuning-midatasets),
-  the same inputs as a cMeta repository, to pull at once.
+  the same inputs as a cMeta repository, to pull at once: the full edition, `ctuning-<kind>` with every input
+  inside, taken by name.
 
 Request access on the page of the dataset you need; the maintainers review the requests. Then log in once on your
 machine, and use them:
 
 ```sh
 cx tool run hf -- auth login
-cx program run cbench-consumer-jpeg-c cpu --dataset=ctuning-image-ppm/image-ppm-0007 -q   # fetches the kind
-cx repo pull hf://ctuning/cmeta-repo-ctuning-midatasets                                   # or every input at once
+cx program run cbench-consumer-jpeg-c cpu --dataset=ctuning-mini-image-ppm/image-ppm-0007 -q   # fetches the kind
+cx repo pull hf://ctuning/cmeta-repo-ctuning-midatasets                                        # or every input at once
+cx program run cbench-consumer-jpeg-c cpu --dataset=ctuning-image-ppm/image-ppm-0007 -q        # then: the full edition
 ```
+
+The two editions of a kind are two datasets, each with its own name and UID, so both repositories can be plugged
+together. A program still takes the mini edition by default: it is the first of the datasets with the program's
+tags (`sort` in its `_cmeta.yaml`).
 
 > **A note on the MiDataSets.** They were collected from public web sources in 2006-2007 to evaluate compilers on
 > realistic data, and the origin and licence of each file were not recorded, so their origin is unclear. The inputs

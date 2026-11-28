@@ -124,7 +124,7 @@ in the file named, in the program's folder.
 
 ## Datasets
 
-- 23 datasets of cBench inputs (`dataset/ctuning-<kind>`, one per kind of input, their 491 inputs as
+- 23 datasets of cBench inputs (`dataset/ctuning-mini-<kind>`, one per kind of input, their 491 inputs as
   sub-datasets): the 23 small inputs of cBench (CK `ctuning-datasets-min`) with their files in this
   repository (`files/<input>/`), the others fetched on demand from the Hugging Face dataset
   [ctuning/cTuning-MiDataSets](https://huggingface.co/datasets/ctuning/cTuning-MiDataSets) (CK `ctuning-datasets`;

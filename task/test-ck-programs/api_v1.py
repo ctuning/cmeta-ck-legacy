@@ -33,6 +33,10 @@ from task_c36be4b9314a45e0.api.ctask import InitCTask
 # not defined by IEEE 754 operations and differs between compilers
 NAN_WORDS = re.compile(rb'[-+]?nan(\([a-z0-9_]*\))?', re.IGNORECASE)
 
+# The tags of the mini edition of a dataset (one input inside, the others on demand): the dataset with the same
+# tags but for these is its full edition (every input inside, another repository)
+MINI_TAGS = frozenset(('mini', 'ctuning-mini'))
+
 
 class CTask(InitCTask):
     """
@@ -281,12 +285,16 @@ class CTask(InitCTask):
         """
         The datasets with these tags (sorted by alias): an alias, or <alias>/<input> for every input of a dataset made
         of sub-datasets (sub_datasets of its _desc.yaml, in its order); those that match the patterns when there are
-        some (a pattern matches the whole name or the input alone).
+        some (a pattern matches the whole name or the input alone). A mini edition (MINI_TAGS) is left out when its
+        full edition is there too - the same inputs, every one inside - so no input runs twice.
         """
         r = self.cm.access({'category': 'dataset', 'command': 'find', 'tags': tags, 'con': False})
         if r['return'] > 0: return r
+        found = [(a['path'], frozenset(str(t) for t in (a.get('cmeta') or {}).get('tags') or [])) for a in r.get('artifacts', [])]
+        tag_sets = {t for _, t in found}
+        paths = {path for path, t in found if not (t & MINI_TAGS and (t - MINI_TAGS) in tag_sets)}
         names = []
-        for path in sorted({a['path'] for a in r.get('artifacts', [])}, key = os.path.basename):
+        for path in sorted(paths, key = os.path.basename):
             alias = os.path.basename(path)
             subs = None
             if os.path.isfile(os.path.join(path, '_desc.yaml')):
